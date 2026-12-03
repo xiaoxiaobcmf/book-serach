@@ -107,11 +107,50 @@ let currentCategory='全部',currentQuery='',currentPage=1,currentResults=[],act
 let favorites=JSON.parse(localStorage.getItem('trr_favorites')||'[]');
 let statuses=JSON.parse(localStorage.getItem('trr_statuses')||'{}');
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function normalize(x,source){return {id:x.key||x.id||('local-'+x.title),key:x.key||'',title:x.title||x.volumeInfo?.title||'Untitled',author:(x.author_name||x.authors||[])[0]||x.author||x.volumeInfo?.authors?.join(', ')||'作者信息待补充',authors:x.author_name||x.authors||[],year:x.first_publish_year||x.first_publish_date||x.year||'',category:x.category||'文学',description:x.description?.value||x.description||x.volumeInfo?.description||x.subtitle||'暂无内容简介，可继续查看原始书目资料。',cover:x.cover_i?'https://covers.openlibrary.org/b/id/'+x.cover_i+'-L.jpg':(x.cover||''),isbn:(x.isbn||[])[0]||'',language:(x.language||[]).includes('chi')?'chi':(x.language||[]).includes('eng')?'eng':'all',source:source||'Open Library'};}
+function normalize(x,source){
+ const v=x.volumeInfo||{};
+ const key=x.key||x.id||'';
+ const authors=x.author_name||x.authors||v.authors||[];
+ const cover=x.cover_i?'https://covers.openlibrary.org/b/id/'+x.cover_i+'-L.jpg':(x.cover||v.imageLinks?.thumbnail||v.imageLinks?.smallThumbnail||'').replace('http://','https://');
+ const languages=x.language||[];
+ return {id:key||('book-'+(x.title||v.title||'').slice(0,32)+'-'+Math.random().toString(36).slice(2,7)),key:x.key||'',googleId:x.id||'',title:x.title||v.title||'Untitled',author:authors[0]||x.author||'作者信息待补充',authors,year:x.first_publish_year||x.first_publish_date||x.year||v.publishedDate||'',category:x.category||'文学',description:x.description?.value||x.description||v.description||x.subtitle||'暂无内容简介，可继续查看原始书目资料。',cover,isbn:(x.isbn||[])[0]||v.industryIdentifiers?.[0]?.identifier||'',language:languages.includes('chi')?'chi':languages.includes('eng')?'eng':(v.language==='zh'?'chi':v.language==='en'?'eng':'all'),source:source||'Open Library',subjects:x.subject||[],publisher:v.publisher||''};
+}
 function renderCard(b){const saved=favorites.includes(b.id);const cover=b.cover?'<img loading="lazy" src="'+esc(b.cover)+'" alt="'+esc(b.title)+'" onerror="this.remove();this.parentNode.querySelector(\'.cover-fallback\').classList.remove(\'hidden\')">':'';return '<article class="book" onclick="showDetail(\''+esc(b.id).replace(/'/g,'&#39;')+'\')"><div class="cover">'+cover+'<div class="cover-fallback '+(b.cover?'hidden':'')+'">'+esc(b.title)+'</div><span class="cover-tag">'+esc(b.category||'BOOK')+'</span><button class="heart '+(saved?'saved':'')+'" onclick="toggleFavorite(event,\''+esc(b.id).replace(/'/g,'&#39;')+'\')">'+(saved?'♥':'♡')+'</button></div><h3>'+esc(b.title)+'</h3><div class="author">'+esc(b.author)+(b.year?' · '+esc(b.year):'')+'</div><div class="desc">'+esc(b.description)+'</div></article>';}
 function drawBooks(items,target){document.getElementById(target).innerHTML=items.length?items.map(renderCard).join(''):'<div class="empty">没有找到匹配的书籍。请尝试其他关键词或分类。</div>';}
 function renderFeatured(){currentResults=featured.map(x=>normalize(x,'精选馆藏'));drawBooks(currentResults,'bookGrid');document.getElementById('resultCount').textContent='精选馆藏 '+featured.length+' 本 · 还可搜索在线书库';}
-async function searchBooks(reset){if(busy)return;if(reset!==false)currentPage=1;currentQuery=document.getElementById('searchInput').value.trim();const q=currentQuery||(currentCategory==='全部'?'classic literature':categories[currentCategory]||currentCategory);busy=true;document.getElementById('bookGrid').innerHTML='<div class="loader">正在世界书库中寻找书籍……</div>';document.getElementById('listTitle').textContent=currentQuery?'搜索结果：'+currentQuery:(currentCategory==='全部'?'在线书库精选':currentCategory+' · 书籍探索');try{const url=API+'/search.json?q='+encodeURIComponent(q)+'&limit=24&page='+currentPage+'&fields=key,title,author_name,first_publish_year,cover_i,subject,isbn,language,first_sentence';const res=await fetch(url);if(!res.ok)throw new Error('图书服务暂时不可用');const data=await res.json();let items=(data.docs||[]).map(x=>{const b=normalize(x);b.category=guessCategory(x.subject||[],currentCategory);b.description=(x.first_sentence||[])[0]||'这本书已收录于 Open Library。打开详情可查看书目与作者资料。';return b;});if(currentPage===1)currentResults=items;else currentResults=currentResults.concat(items);applyFilters(false);document.getElementById('resultCount').textContent='找到 '+(data.numFound||items.length).toLocaleString()+' 条书目记录 · Open Library';document.getElementById('sourceNote').textContent='在线书库 · Open Library';document.getElementById('loadMore').style.display=(data.docs||[]).length?'inline-block':'none';}catch(e){if(currentPage===1){renderFeatured();document.getElementById('resultCount').textContent='在线书库暂时无法连接，当前显示精选馆藏';}alert('暂时无法连接在线书库。请检查网络后重试；精选馆藏仍可浏览。');}finally{busy=false;}}
+async function searchBooks(reset){
+ if(busy)return;
+ if(reset!==false)currentPage=1;
+ currentQuery=document.getElementById('searchInput').value.trim();
+ const q=currentQuery||(currentCategory==='全部'?'classic literature':categories[currentCategory]||currentCategory);
+ busy=true;
+ document.getElementById('bookGrid').innerHTML='<div class="loader">正在世界书库中寻找书籍……</div>';
+ document.getElementById('listTitle').textContent=currentQuery?'搜索结果：'+currentQuery:(currentCategory==='全部'?'在线书库精选':currentCategory+' · 书籍探索');
+ try{
+  let items=[],total=0,source='Open Library';
+  const url=API+'/search.json?q='+encodeURIComponent(q)+'&limit=24&page='+currentPage+'&fields=key,title,author_name,first_publish_year,cover_i,subject,isbn,language,first_sentence,first_publish_date';
+  const res=await fetch(url);
+  if(!res.ok)throw new Error('Open Library unavailable');
+  const data=await res.json();
+  items=(data.docs||[]).map(x=>{const b=normalize(x,'Open Library');b.category=guessCategory(x.subject||[],currentCategory);b.description=(x.first_sentence||[]).map(s=>typeof s==='string'?s:s.value||'').filter(Boolean)[0]||'这本书已收录于 Open Library。打开详情可查看书目与作者资料。';return b;});
+  total=data.numFound||items.length;
+  if(!items.length && currentPage===1){
+   source='Google Books';
+   const gr=await fetch('https://www.googleapis.com/books/v1/volumes?q='+encodeURIComponent(q)+'&maxResults=20&startIndex=0');
+   if(gr.ok){const gd=await gr.json();items=(gd.items||[]).map(x=>{const b=normalize(x,'Google Books');b.category=currentCategory==='全部'?'文学':currentCategory;return b;});total=gd.totalItems||items.length;}
+  }
+  if(currentPage===1)currentResults=items;else currentResults=currentResults.concat(items);
+  applyFilters(false);
+  document.getElementById('resultCount').textContent='找到 '+Number(total).toLocaleString()+' 条书目记录 · '+source;
+  document.getElementById('sourceNote').textContent='数据来源 · '+source;
+  document.getElementById('loadMore').style.display=items.length?'inline-block':'none';
+ }catch(e){
+  if(currentPage===1){renderFeatured();document.getElementById('resultCount').textContent='在线书库暂时无法连接，当前显示精选馆藏';}
+  document.getElementById('loadMore').style.display='none';
+  console.error(e);
+  alert('暂时无法连接在线书库。请检查网络后重试；精选馆藏仍可浏览。');
+ }finally{busy=false;}
+}
 function guessCategory(subjects,fallback){const s=subjects.join(' ').toLowerCase();if(/philosoph|ethic/.test(s))return '哲学';if(/history|biograph/.test(s))return '历史';if(/psycholog/.test(s))return '心理学';if(/art|painting|design/.test(s))return '艺术';if(/science|physics|astronomy/.test(s))return '科学';if(/travel|geograph/.test(s))return '旅行';return fallback==='全部'?'文学':fallback;}
 function applyFilters(redraw){let items=currentResults.slice();const lang=document.getElementById('languageFilter').value;const sort=document.getElementById('sortFilter').value;if(currentCategory!=='全部')items=items.filter(b=>b.category===currentCategory);if(lang!=='all')items=items.filter(b=>b.language==='all'||b.language===lang);if(sort==='new')items.sort((a,b)=>(Number(b.year)||0)-(Number(a.year)||0));if(sort==='old')items.sort((a,b)=>(Number(a.year)||0)-(Number(b.year)||0));if(sort==='title')items.sort((a,b)=>a.title.localeCompare(b.title));drawBooks(items,'bookGrid');}
 function chooseCategory(cat,btn){currentCategory=cat;document.querySelectorAll('.category').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.getElementById('searchInput').value='';currentQuery='';searchBooks();}
@@ -122,8 +161,25 @@ function showShelf(status){activeShelf=status;let items=currentResults.filter(b=
 async function showDetail(id){let b=currentResults.concat(featured.map(x=>normalize(x,'精选馆藏'))).find(x=>x.id===id)||currentResults.find(x=>x.key===id);if(!b)return;let extra='';if(b.key){try{const r=await fetch(API+b.key+'.json');if(r.ok){const d=await r.json();if(d.description)extra=typeof d.description==='string'?d.description:d.description.value||'';}}catch(e){}}document.getElementById('modalBody').innerHTML='<div class="detail-layout"><div><img class="detail-cover" src="'+esc(b.cover||'')+'" onerror="this.style.display=\'none\'"><div class="notice">资料来源：'+esc(b.source||'Open Library')+'</div></div><div><div class="eyebrow">'+esc(b.category)+' · BOOK RECORD</div><h2>'+esc(b.title)+'</h2><div class="detail-meta">'+esc(b.author)+'　'+(b.year?'· '+esc(b.year):'')+'</div><p>'+esc(extra||b.description)+'</p><p>书目编号：'+esc(b.key||'本地精选')+'<br>ISBN：'+esc(b.isbn||'暂无')+'</p><div class="detail-actions"><button onclick="toggleFavorite(null,\''+esc(b.id)+'\');showDetail(\''+esc(b.id)+'\')">'+(favorites.includes(b.id)?'♥ 已收藏':'♡ 收藏这本书')+'</button><button class="secondary" onclick="setStatus(\''+esc(b.id)+'\',\'reading\')">标记为在读</button><button class="secondary" onclick="setStatus(\''+esc(b.id)+'\',\'read\')">标记为已读</button></div></div></div>';document.getElementById('modal').classList.add('show');}
 function setStatus(id,status){statuses[id]=status;localStorage.setItem('trr_statuses',JSON.stringify(statuses));}
 function closeModal(){document.getElementById('modal').classList.remove('show');}
-function renderAuthors(){document.getElementById('authorGrid').innerHTML=authorSeeds.map(a=>'<article class="author-card" onclick="showAuthor(\''+esc(a.name)+'\')"><div class="avatar">'+esc(a.name.slice(0,1))+'</div><div><h3>'+esc(a.name)+'</h3><p>'+esc(a.en)+'<br>'+esc(a.years)+'</p></div></article>').join('');}
-function showAuthor(name){const a=authorSeeds.find(x=>x.name===name);if(!a)return;document.getElementById('modalBody').innerHTML='<div class="eyebrow">AUTHOR ARCHIVE</div><h2 style="font:500 38px Cormorant Garamond,serif;color:var(--forest)">'+esc(a.name)+'</h2><div class="detail-meta">'+esc(a.en)+' · '+esc(a.years)+'</div><p style="font-size:13px;line-height:2.2">'+esc(a.bio)+'</p><p>作者档案将逐步补充作品列表、创作背景、文学风格与相关作家。</p>';document.getElementById('modal').classList.add('show');}
+function renderAuthors(){
+ document.getElementById('authorGrid').innerHTML=authorSeeds.map(a=>'<article class="author-card" onclick="showAuthor(\\''+esc(a.name)+'\\')"><div class="avatar">'+esc(a.name.slice(0,1))+'</div><div><h3>'+esc(a.name)+'</h3><p>'+esc(a.en)+'<br>'+esc(a.years)+'</p></div></article>').join('');
+}
+async function showAuthor(name){
+ const a=authorSeeds.find(x=>x.name===name);
+ document.getElementById('modalBody').innerHTML='<div class="loader">正在查找作者档案……</div>';
+ document.getElementById('modal').classList.add('show');
+ try{
+  const sr=await fetch(API+'/search/authors.json?q='+encodeURIComponent(a?.en||name));
+  if(!sr.ok)throw new Error('author search failed');
+  const sd=await sr.json();const hit=(sd.docs||[])[0];
+  if(!hit){document.getElementById('modalBody').innerHTML='<div class="eyebrow">AUTHOR ARCHIVE</div><h2>'+esc(a?.name||name)+'</h2><p>暂未找到在线作者档案。</p>';return;}
+  const [ar,wr]=await Promise.all([fetch(API+hit.key+'.json'),fetch(API+hit.key+'/works.json?limit=12')]);
+  const ad=ar.ok?await ar.json():{},wd=wr.ok?await wr.json():{};
+  const bio=typeof ad.bio==='string'?ad.bio:(ad.bio?.value||a?.bio||'作者生平资料暂缺。');
+  const works=(wd.entries||[]).map(w=>'<li style="margin:8px 0;font-size:12px">'+esc(w.title)+(w.first_publish_date?' <span style="color:#999">· '+esc(w.first_publish_date)+'</span>':'')+'</li>').join('');
+  document.getElementById('modalBody').innerHTML='<div class="eyebrow">AUTHOR ARCHIVE · OPEN LIBRARY</div><h2 style="font:500 38px Cormorant Garamond,serif;color:var(--forest)">'+esc(ad.name||hit.name||name)+'</h2><div class="detail-meta">'+esc(a?.en||'')+' · '+esc(a?.years||'')+'</div><p style="font-size:13px;line-height:2.2">'+esc(bio)+'</p><h3 style="color:var(--forest);font-size:14px">代表作品 / WORKS</h3><ul style="padding-left:20px">'+(works||'<li>暂时没有可展示的作品记录。</li>')+'</ul><p class="notice">作者资料与作品目录来自 Open Library；不同作者的资料完整度可能不同。</p>';
+ }catch(e){document.getElementById('modalBody').innerHTML='<div class="eyebrow">AUTHOR ARCHIVE</div><h2>'+esc(a?.name||name)+'</h2><p>'+esc(a?.bio||'作者资料暂时无法加载。')+'</p><p class="notice">在线作者档案暂时无法连接，请稍后重试。</p>';}
+}
 renderFeatured();renderAuthors();drawBooks([],'shelfGrid');
 </script>
 </body>
