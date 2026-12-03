@@ -1,0 +1,277 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THE READING ROOM | 书籍发现</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap');
+
+:root {
+  --paper:#f7f5ef;
+  --ink:#282b27;
+  --muted:#85877f;
+  --green:#526b55;
+  --line:#e5e1d7;
+  --white:#fffefa;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Noto Serif SC",Georgia,serif;
+}
+header{
+  padding:23px 7%;display:flex;justify-content:space-between;
+  align-items:center;border-bottom:1px solid var(--line);
+}
+.logo{font-size:20px;font-weight:700;letter-spacing:2px}
+.logo span{display:block;font:10px Arial;letter-spacing:3px;color:var(--muted);margin-top:5px}
+nav{display:flex;gap:25px;align-items:center;font-size:13px}
+nav a{color:var(--ink);text-decoration:none;cursor:pointer}
+nav a:hover{color:var(--green)}
+.hero{padding:76px 7% 55px;max-width:1100px;margin:auto}
+.eyebrow{font:11px Arial;letter-spacing:4px;color:var(--green)}
+.hero h1{font-size:clamp(36px,6vw,65px);font-weight:500;line-height:1.3;margin:20px 0}
+.hero h1 em{color:var(--green);font-weight:400}
+.hero p{color:var(--muted);font-size:14px;line-height:2}
+.search{
+  margin-top:32px;max-width:650px;display:flex;
+  background:var(--white);border:1px solid var(--line);
+  padding:7px;border-radius:4px;
+}
+.search input{
+  flex:1;min-width:0;border:0;background:transparent;
+  padding:13px;font:14px inherit;outline:none;font-family:inherit;
+}
+.search button,.green-btn{
+  background:var(--green);color:white;border:0;
+  padding:0 24px;cursor:pointer;border-radius:3px;
+  font-family:inherit;
+}
+.search button:hover,.green-btn:hover{background:#3f5542}
+.section{padding:35px 7%;max-width:1300px;margin:auto}
+.section-top{display:flex;justify-content:space-between;align-items:end;margin-bottom:24px}
+.section h2{font-size:25px;font-weight:500;margin:0}
+.section-top p{font-size:12px;color:var(--muted)}
+.categories{display:flex;flex-wrap:wrap;gap:10px;margin:25px 0 32px}
+.category{
+  border:1px solid var(--line);background:transparent;
+  padding:9px 19px;border-radius:30px;cursor:pointer;
+  color:#777;font-family:inherit;font-size:12px;
+}
+.category.active,.category:hover{background:var(--green);color:white;border-color:var(--green)}
+.book-grid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:30px 22px;
+}
+.book{cursor:pointer;min-width:0}
+.cover{
+  height:250px;background:#e9e5db;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+}
+.cover img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.book:hover .cover img{transform:scale(1.045)}
+.cover .fallback{
+  font-size:19px;color:#777;text-align:center;padding:20px;
+}
+.book h3{font-size:15px;font-weight:600;margin:15px 0 6px}
+.author{font-size:12px;color:var(--muted)}
+.book-desc{font-size:12px;line-height:1.8;color:#85877f;margin-top:10px}
+.favorite{
+  position:absolute;top:10px;right:10px;width:34px;height:34px;
+  border:0;border-radius:50%;background:#fffefa;cursor:pointer;
+  font-size:17px;color:#777;
+}
+.favorite.saved{color:#a34e46}
+.empty{padding:50px;text-align:center;color:var(--muted);grid-column:1/-1}
+footer{
+  margin-top:75px;padding:38px 7%;background:#eae8df;
+  text-align:center;color:#777;font-size:12px;line-height:2;
+}
+footer strong{font-size:17px;letter-spacing:3px;color:var(--ink)}
+.modal{
+  display:none;position:fixed;inset:0;background:#171b17aa;
+  z-index:10;align-items:center;justify-content:center;padding:20px;
+}
+.modal.show{display:flex}
+.modal-content{
+  max-width:650px;width:100%;background:var(--white);
+  padding:32px;position:relative;max-height:90vh;overflow:auto;
+}
+.close{position:absolute;right:18px;top:14px;border:0;background:none;font-size:25px;cursor:pointer}
+.modal-content h2{font-weight:500}
+.modal-content p{font-size:14px;line-height:2;color:#777}
+@media(max-width:850px){
+  .book-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  nav{gap:12px}
+}
+@media(max-width:560px){
+  header{padding:18px 5%}
+  nav a:not(:last-child){display:none}
+  .hero{padding:55px 6% 35px}
+  .section{padding:30px 6%}
+  .book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:25px 14px}
+  .cover{height:220px}
+  .section-top p{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">THE READING ROOM
+    <span>A SPACE FOR BOOK LOVERS</span>
+  </div>
+  <nav>
+    <a href="#home">首页</a>
+    <a href="#books">探索书籍</a>
+    <a href="#categories">分类</a>
+    <a href="#favorites" onclick="showFavorites()">我的收藏 ♡</a>
+  </nav>
+</header>
+
+<section class="hero" id="home">
+  <div class="eyebrow">DISCOVER · READ · EXPLORE</div>
+  <h1>在文字之间，<br><em>遇见另一个世界。</em></h1>
+  <p>每一本书，都是一扇通往新世界的门。<br>
+  在这里发现好书，寻找思想，探索生活的无限可能。</p>
+  <div class="search">
+    <input id="searchInput" placeholder="搜索书名、作者或关键词……">
+    <button onclick="searchBooks()">开始探索 →</button>
+  </div>
+</section>
+
+<section class="section" id="books">
+  <div class="section-top">
+    <div>
+      <div class="eyebrow">BOOK COLLECTION</div>
+      <h2 id="listTitle">值得阅读的书籍</h2>
+    </div>
+    <p id="count">精选阅读 · 持续更新</p>
+  </div>
+
+  <div class="categories" id="categories">
+    <button class="category active" onclick="filterCategory('全部',this)">全部</button>
+    <button class="category" onclick="filterCategory('文学',this)">文学</button>
+    <button class="category" onclick="filterCategory('哲学',this)">哲学</button>
+    <button class="category" onclick="filterCategory('历史',this)">历史</button>
+    <button class="category" onclick="filterCategory('心理学',this)">心理学</button>
+    <button class="category" onclick="filterCategory('艺术',this)">艺术</button>
+  </div>
+
+  <div class="book-grid" id="bookGrid"></div>
+</section>
+
+<footer>
+  <strong>THE READING ROOM</strong><br>
+  A GOOD BOOK IS A GOOD FRIEND.<br>
+  在阅读中探索世界，在思考中遇见自己。
+</footer>
+
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal-content">
+    <button class="close" onclick="closeModal()">×</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+const books = [
+ {id:1,title:"人类群星闪耀时",author:"斯蒂芬·茨威格",category:"历史",desc:"十四个历史瞬间，展现人类命运中那些改变世界的时刻。",year:"1927",cover:"https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=500"},
+ {id:2,title:"月亮与六便士",author:"毛姆",category:"文学",desc:"关于理想、艺术与世俗生活的经典小说。",year:"1919",cover:"https://images.unsplash.com/photo-1512820790803-83ca734da794?w=500"},
+ {id:3,title:"苏菲的世界",author:"乔斯坦·贾德",category:"哲学",desc:"一场穿越西方哲学史的奇妙思想之旅。",year:"1991",cover:"https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=500"},
+ {id:4,title:"百年孤独",author:"加西亚·马尔克斯",category:"文学",desc:"布恩迪亚家族七代人的传奇，魔幻现实主义文学经典。",year:"1967",cover:"https://images.unsplash.com/photo-1519682337058-a94d519337bc?w=500"},
+ {id:5,title:"沉思录",author:"马可·奥勒留",category:"哲学",desc:"一位罗马皇帝关于理性、责任与人生的内心独白。",year:"约180",cover:"https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=500"},
+ {id:6,title:"思考，快与慢",author:"丹尼尔·卡尼曼",category:"心理学",desc:"理解人类思维的两套系统，以及判断与决策的秘密。",year:"2011",cover:"https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=500"},
+ {id:7,title:"艺术的故事",author:"贡布里希",category:"艺术",desc:"一部深入浅出、跨越时代的西方艺术史。",year:"1950",cover:"https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=500"},
+ {id:8,title:"瓦尔登湖",author:"亨利·戴维·梭罗",category:"文学",desc:"回到自然，重新思考生活的意义与自由。",year:"1854",cover:"https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=500"}
+];
+
+let currentCategory="全部";
+let currentQuery="";
+let favorites=JSON.parse(localStorage.getItem("readingFavorites")||"[]");
+let favoriteMode=false;
+
+function renderBooks(){
+ const grid=document.getElementById("bookGrid");
+ let result=books.filter(b=>{
+  const matchCategory=currentCategory==="全部"||b.category===currentCategory;
+  const q=currentQuery.toLowerCase();
+  const matchQuery=!q||(b.title+b.author+b.desc+b.category).toLowerCase().includes(q);
+  const matchFavorite=!favoriteMode||favorites.includes(b.id);
+  return matchCategory&&matchQuery&&matchFavorite;
+ });
+ document.getElementById("count").textContent="共 "+result.length+" 本书";
+ grid.innerHTML=result.length?result.map(b=>`
+  <article class="book" onclick="showDetail(${b.id})">
+   <div class="cover">
+    <img src="${b.cover}" alt="${b.title}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+    <div class="fallback" style="display:none">${b.title}</div>
+    <button class="favorite ${favorites.includes(b.id)?'saved':''}"
+     onclick="toggleFavorite(event,${b.id})">${favorites.includes(b.id)?"♥":"♡"}</button>
+   </div>
+   <h3>${b.title}</h3>
+   <div class="author">${b.author} · ${b.category}</div>
+   <div class="book-desc">${b.desc}</div>
+  </article>`).join(""):'<div class="empty">暂时没有找到相关书籍，试试其他关键词吧。</div>';
+}
+
+function searchBooks(){
+ currentQuery=document.getElementById("searchInput").value.trim();
+ favoriteMode=false;
+ document.getElementById("listTitle").textContent="搜索结果";
+ renderBooks();
+ document.getElementById("books").scrollIntoView({behavior:"smooth"});
+}
+document.getElementById("searchInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter")searchBooks();
+});
+
+function filterCategory(category,button){
+ currentCategory=category;
+ currentQuery="";
+ favoriteMode=false;
+ document.getElementById("searchInput").value="";
+ document.getElementById("listTitle").textContent="值得阅读的书籍";
+ document.querySelectorAll(".category").forEach(b=>b.classList.remove("active"));
+ button.classList.add("active");
+ renderBooks();
+}
+
+function toggleFavorite(event,id){
+ event.stopPropagation();
+ favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];
+ localStorage.setItem("readingFavorites",JSON.stringify(favorites));
+ renderBooks();
+}
+
+function showFavorites(){
+ currentCategory="全部";
+ currentQuery="";
+ favoriteMode=true;
+ document.getElementById("listTitle").textContent="我的收藏";
+ document.querySelectorAll(".category").forEach(b=>b.classList.remove("active"));
+ document.querySelector('.category').classList.add("active");
+ renderBooks();
+ document.getElementById("books").scrollIntoView({behavior:"smooth"});
+}
+
+function showDetail(id){
+ const b=books.find(x=>x.id===id);
+ document.getElementById("modalBody").innerHTML=`
+  <div class="eyebrow">${b.category} · BOOK DETAILS</div>
+  <h2>${b.title}</h2>
+  <p>作者：${b.author}</p>
+  <p>出版年份：${b.year}</p>
+  <p>${b.desc}</p>
+  <p>愿你在阅读中发现新的思想，也发现更广阔的自己。</p>
+  <button class="green-btn" onclick="toggleFavorite(event,${b.id});closeModal()">♡ 收藏这本书</button>`;
+ document.getElementById("modal").classList.add("show");
+}
+function closeModal(){document.getElementById("modal").classList.remove("show")}
+renderBooks();
+</script>
+</body>
+</html>
