@@ -162,7 +162,7 @@ async function showDetail(id){let b=currentResults.concat(featured.map(x=>normal
 function setStatus(id,status){statuses[id]=status;localStorage.setItem('trr_statuses',JSON.stringify(statuses));}
 function closeModal(){document.getElementById('modal').classList.remove('show');}
 function renderAuthors(){
- document.getElementById('authorGrid').innerHTML=authorSeeds.map(a=>'<article class="author-card" onclick="showAuthor(\\''+esc(a.name)+'\\')"><div class="avatar">'+esc(a.name.slice(0,1))+'</div><div><h3>'+esc(a.name)+'</h3><p>'+esc(a.en)+'<br>'+esc(a.years)+'</p></div></article>').join('');
+ document.getElementById('authorGrid').innerHTML=authorSeeds.map(a=>'<article class="author-card" onclick="showAuthor(\''+esc(a.name)+'\')"><div class="avatar">'+esc(a.name.slice(0,1))+'</div><div><h3>'+esc(a.name)+'</h3><p>'+esc(a.en)+'<br>'+esc(a.years)+'</p></div></article>').join('');
 }
 async function showAuthor(name){
  const a=authorSeeds.find(x=>x.name===name);
