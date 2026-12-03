@@ -1,277 +1,130 @@
-
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>THE READING ROOM | 书籍发现</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#20372d">
+<meta name="description" content="THE READING ROOM — a digital library for curious minds. Discover books, authors and ideas.">
+<title>THE READING ROOM — A Library for Curious Minds</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&display=swap');
-
-:root {
-  --paper:#f7f5ef;
-  --ink:#282b27;
-  --muted:#85877f;
-  --green:#526b55;
-  --line:#e5e1d7;
-  --white:#fffefa;
-}
-*{box-sizing:border-box}
-body{
-  margin:0;background:var(--paper);color:var(--ink);
-  font-family:"Noto Serif SC",Georgia,serif;
-}
-header{
-  padding:23px 7%;display:flex;justify-content:space-between;
-  align-items:center;border-bottom:1px solid var(--line);
-}
-.logo{font-size:20px;font-weight:700;letter-spacing:2px}
-.logo span{display:block;font:10px Arial;letter-spacing:3px;color:var(--muted);margin-top:5px}
-nav{display:flex;gap:25px;align-items:center;font-size:13px}
-nav a{color:var(--ink);text-decoration:none;cursor:pointer}
-nav a:hover{color:var(--green)}
-.hero{padding:76px 7% 55px;max-width:1100px;margin:auto}
-.eyebrow{font:11px Arial;letter-spacing:4px;color:var(--green)}
-.hero h1{font-size:clamp(36px,6vw,65px);font-weight:500;line-height:1.3;margin:20px 0}
-.hero h1 em{color:var(--green);font-weight:400}
-.hero p{color:var(--muted);font-size:14px;line-height:2}
-.search{
-  margin-top:32px;max-width:650px;display:flex;
-  background:var(--white);border:1px solid var(--line);
-  padding:7px;border-radius:4px;
-}
-.search input{
-  flex:1;min-width:0;border:0;background:transparent;
-  padding:13px;font:14px inherit;outline:none;font-family:inherit;
-}
-.search button,.green-btn{
-  background:var(--green);color:white;border:0;
-  padding:0 24px;cursor:pointer;border-radius:3px;
-  font-family:inherit;
-}
-.search button:hover,.green-btn:hover{background:#3f5542}
-.section{padding:35px 7%;max-width:1300px;margin:auto}
-.section-top{display:flex;justify-content:space-between;align-items:end;margin-bottom:24px}
-.section h2{font-size:25px;font-weight:500;margin:0}
-.section-top p{font-size:12px;color:var(--muted)}
-.categories{display:flex;flex-wrap:wrap;gap:10px;margin:25px 0 32px}
-.category{
-  border:1px solid var(--line);background:transparent;
-  padding:9px 19px;border-radius:30px;cursor:pointer;
-  color:#777;font-family:inherit;font-size:12px;
-}
-.category.active,.category:hover{background:var(--green);color:white;border-color:var(--green)}
-.book-grid{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:30px 22px;
-}
-.book{cursor:pointer;min-width:0}
-.cover{
-  height:250px;background:#e9e5db;overflow:hidden;
-  display:flex;align-items:center;justify-content:center;
-  position:relative;
-}
-.cover img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
-.book:hover .cover img{transform:scale(1.045)}
-.cover .fallback{
-  font-size:19px;color:#777;text-align:center;padding:20px;
-}
-.book h3{font-size:15px;font-weight:600;margin:15px 0 6px}
-.author{font-size:12px;color:var(--muted)}
-.book-desc{font-size:12px;line-height:1.8;color:#85877f;margin-top:10px}
-.favorite{
-  position:absolute;top:10px;right:10px;width:34px;height:34px;
-  border:0;border-radius:50%;background:#fffefa;cursor:pointer;
-  font-size:17px;color:#777;
-}
-.favorite.saved{color:#a34e46}
-.empty{padding:50px;text-align:center;color:var(--muted);grid-column:1/-1}
-footer{
-  margin-top:75px;padding:38px 7%;background:#eae8df;
-  text-align:center;color:#777;font-size:12px;line-height:2;
-}
-footer strong{font-size:17px;letter-spacing:3px;color:var(--ink)}
-.modal{
-  display:none;position:fixed;inset:0;background:#171b17aa;
-  z-index:10;align-items:center;justify-content:center;padding:20px;
-}
-.modal.show{display:flex}
-.modal-content{
-  max-width:650px;width:100%;background:var(--white);
-  padding:32px;position:relative;max-height:90vh;overflow:auto;
-}
-.close{position:absolute;right:18px;top:14px;border:0;background:none;font-size:25px;cursor:pointer}
-.modal-content h2{font-weight:500}
-.modal-content p{font-size:14px;line-height:2;color:#777}
-@media(max-width:850px){
-  .book-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-  nav{gap:12px}
-}
-@media(max-width:560px){
-  header{padding:18px 5%}
-  nav a:not(:last-child){display:none}
-  .hero{padding:55px 6% 35px}
-  .section{padding:30px 6%}
-  .book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:25px 14px}
-  .cover{height:220px}
-  .section-top p{display:none}
-}
+:root{--forest:#20372d;--forest2:#304b3c;--gold:#b99a62;--paper:#f3efe5;--paper2:#e9e2d3;--ink:#292c26;--muted:#77776d;--line:#d8d0bf;--white:#fbf9f3;--shadow:0 16px 45px #1d2c2415}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font-family:'Noto Serif SC',Georgia,serif}button,input,select{font:inherit}button,a{ -webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}.topline{height:4px;background:var(--gold)}
+header{height:82px;padding:0 6.5%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#f3efe5ed;position:sticky;top:0;z-index:20;backdrop-filter:blur(12px)}
+.brand{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:700;letter-spacing:2px;color:var(--forest);line-height:1}.brand small{display:block;font:9px Arial,sans-serif;letter-spacing:3px;color:var(--muted);margin-top:7px}
+nav{display:flex;gap:27px;align-items:center;font-size:12px;color:#55594f}nav a{padding:9px 0;border-bottom:1px solid transparent}nav a:hover{color:var(--gold);border-color:var(--gold)}
+.menu-btn{display:none;border:1px solid var(--line);background:none;padding:8px 12px;color:var(--forest)}
+.hero{background:var(--forest);color:var(--white);padding:76px 7% 70px;position:relative;overflow:hidden}.hero:after{content:'✦';position:absolute;right:10%;top:4%;font-size:230px;color:#ffffff09;font-family:Georgia}.hero-inner{max-width:1200px;margin:auto;position:relative;z-index:1}.eyebrow{font:10px Arial,sans-serif;letter-spacing:4px;color:var(--gold);text-transform:uppercase}.hero h1{font:500 clamp(42px,6vw,76px)/1.04 'Cormorant Garamond','Noto Serif SC',serif;max-width:760px;margin:23px 0 15px;letter-spacing:.3px}.hero h1 span{color:#d6bd8b;font-style:italic}.hero p{font-size:13px;line-height:2.1;color:#d5d8cf;max-width:580px}.searchbox{display:flex;max-width:710px;margin-top:32px;background:var(--white);padding:6px;border:1px solid #d5c9b1;box-shadow:0 10px 30px #0002}.searchbox input{flex:1;min-width:0;border:0;background:transparent;padding:14px 16px;outline:none;color:var(--ink);font-size:13px}.searchbox button,.primary{background:var(--gold);border:0;color:#fff;padding:0 24px;cursor:pointer;font-size:12px;letter-spacing:1px}.searchbox button:hover,.primary:hover{background:#a3834d}.hero-meta{display:flex;gap:28px;margin-top:28px;color:#c5c9bd;font:10px Arial;letter-spacing:1.5px}.hero-meta b{color:#e3c993;font-weight:400}
+main{max-width:1320px;margin:auto;padding:0 6.5%}.section{padding:58px 0 22px}.section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:25px}.section-head h2{font:500 34px 'Cormorant Garamond','Noto Serif SC',serif;color:var(--forest);margin:8px 0 0}.section-head p{font-size:11px;color:var(--muted);margin:0}.text-link{font-size:11px;color:var(--forest);border-bottom:1px solid var(--gold);padding-bottom:4px;cursor:pointer;background:none}
+.category-row{display:grid;grid-template-columns:repeat(8,1fr);gap:10px;margin:24px 0 15px}.category{border:1px solid var(--line);background:#f8f5ed;padding:16px 8px;text-align:center;cursor:pointer;color:var(--forest);transition:.2s}.category:hover,.category.active{background:var(--forest);color:var(--white);border-color:var(--forest)}.category .cn{display:block;font-size:13px}.category .en{display:block;font:9px 'Cormorant Garamond',serif;letter-spacing:1px;margin-top:5px;opacity:.7}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 25px}.filters select{background:transparent;border:1px solid var(--line);padding:9px 12px;color:var(--muted);font-size:11px}.result-note{font-size:11px;color:var(--muted);margin-left:auto}
+.book-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:30px 22px}.book{min-width:0;cursor:pointer}.cover{height:245px;background:var(--paper2);position:relative;overflow:hidden;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center}.cover img{width:100%;height:100%;object-fit:cover;transition:transform .5s}.book:hover .cover img{transform:scale(1.045)}.cover-fallback{padding:20px;text-align:center;color:var(--forest);font:600 21px 'Cormorant Garamond','Noto Serif SC',serif}.cover-tag{position:absolute;left:9px;top:9px;background:#20372ddd;color:#fff;padding:5px 8px;font:9px Arial;letter-spacing:1px}.heart{position:absolute;right:9px;top:8px;border:0;border-radius:50%;width:31px;height:31px;background:#fbf9f1eF;color:#756c5b;font-size:17px;cursor:pointer}.heart.saved{color:#a34e46}.book h3{font-size:14px;font-weight:600;margin:14px 0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.book .author{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.book .desc{font-size:11px;color:#858477;line-height:1.8;margin-top:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.empty{grid-column:1/-1;text-align:center;padding:55px 15px;color:var(--muted);font-size:13px}.loader{grid-column:1/-1;text-align:center;padding:50px;color:var(--muted);font-size:12px}
+.author-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}.author-card{border:1px solid var(--line);padding:20px;background:#f8f5ed;display:flex;gap:15px;align-items:center;cursor:pointer}.author-card:hover{border-color:var(--gold);box-shadow:var(--shadow)}.avatar{width:58px;height:58px;flex:none;border-radius:50%;background:var(--paper2);display:grid;place-items:center;color:var(--forest);font:24px 'Cormorant Garamond',serif}.author-card h3{font-size:13px;margin:0 0 5px}.author-card p{font-size:10px;color:var(--muted);margin:0;line-height:1.6}
+.feature-band{margin:65px 0 20px;background:var(--paper2);padding:34px 38px;display:grid;grid-template-columns:1.3fr 1fr;gap:30px;align-items:center}.feature-band h2{font:500 32px 'Cormorant Garamond',serif;color:var(--forest);margin:8px 0}.feature-band p{font-size:12px;line-height:2;color:var(--muted)}.feature-quote{border-left:1px solid var(--gold);padding-left:28px;font:italic 23px/1.5 'Cormorant Garamond',serif;color:var(--forest)}
+footer{margin-top:70px;background:var(--forest);color:#d7d8cf;padding:42px 7%;text-align:center}footer strong{font:600 25px 'Cormorant Garamond',serif;letter-spacing:3px;color:#f4ead6}footer p{font-size:10px;letter-spacing:1px;color:#b9c0b5;line-height:2}
+.modal{display:none;position:fixed;inset:0;background:#101a15b8;z-index:50;align-items:center;justify-content:center;padding:20px}.modal.show{display:flex}.modal-box{background:var(--white);width:min(850px,100%);max-height:90vh;overflow:auto;position:relative;padding:36px;box-shadow:0 25px 80px #0005}.close{position:absolute;right:18px;top:12px;background:none;border:0;font-size:28px;color:var(--muted);cursor:pointer}.detail-layout{display:grid;grid-template-columns:190px 1fr;gap:30px}.detail-cover{width:100%;height:270px;object-fit:cover;background:var(--paper2)}.detail-layout h2{font:500 34px 'Cormorant Garamond','Noto Serif SC',serif;color:var(--forest);margin:8px 0}.detail-layout p{font-size:12px;line-height:2;color:#686b60}.detail-meta{font-size:11px;color:var(--gold);letter-spacing:1px}.detail-actions{display:flex;gap:10px;margin-top:20px}.detail-actions button{padding:11px 16px;border:1px solid var(--forest);background:var(--forest);color:#fff;cursor:pointer;font-size:11px}.detail-actions .secondary{background:transparent;color:var(--forest)}
+.notice{font-size:10px;color:var(--muted);line-height:1.8;margin-top:15px}.hidden{display:none!important}
+@media(max-width:1000px){.book-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.category-row{grid-template-columns:repeat(4,1fr)}.author-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:650px){header{height:70px;padding:0 5%}.brand{font-size:21px}nav{display:none;position:absolute;top:70px;left:0;right:0;background:var(--paper);padding:15px 5%;border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start;gap:8px}nav.open{display:flex}.menu-btn{display:block}.hero{padding:58px 6% 48px}.hero h1{font-size:46px}.hero-meta{gap:14px;font-size:9px}.searchbox button{padding:0 14px}.section{padding-top:43px}.section-head h2{font-size:29px}.book-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:25px 14px}.cover{height:225px}.category-row{grid-template-columns:repeat(4,1fr);gap:7px}.category{padding:12px 4px}.author-grid{grid-template-columns:1fr}.feature-band{grid-template-columns:1fr;padding:25px}.feature-quote{font-size:20px}.modal-box{padding:28px 20px}.detail-layout{grid-template-columns:105px 1fr;gap:17px}.detail-cover{height:155px}.detail-layout h2{font-size:25px}}
 </style>
 </head>
 <body>
-
+<div class="topline"></div>
 <header>
-  <div class="logo">THE READING ROOM
-    <span>A SPACE FOR BOOK LOVERS</span>
-  </div>
-  <nav>
-    <a href="#home">首页</a>
-    <a href="#books">探索书籍</a>
-    <a href="#categories">分类</a>
-    <a href="#favorites" onclick="showFavorites()">我的收藏 ♡</a>
-  </nav>
+  <a class="brand" href="#home">THE READING ROOM<small>A LIBRARY FOR CURIOUS MINDS</small></a>
+  <nav id="nav"><a href="#home">首页</a><a href="#books">探索书籍</a><a href="#authors">作家档案</a><a href="#collections">文学专题</a><a href="#mybooks" onclick="showShelf('all')">我的书架</a></nav>
+  <button class="menu-btn" onclick="document.getElementById('nav').classList.toggle('open')">☰</button>
 </header>
-
 <section class="hero" id="home">
+ <div class="hero-inner">
   <div class="eyebrow">DISCOVER · READ · EXPLORE</div>
-  <h1>在文字之间，<br><em>遇见另一个世界。</em></h1>
-  <p>每一本书，都是一扇通往新世界的门。<br>
-  在这里发现好书，寻找思想，探索生活的无限可能。</p>
-  <div class="search">
-    <input id="searchInput" placeholder="搜索书名、作者或关键词……">
-    <button onclick="searchBooks()">开始探索 →</button>
-  </div>
+  <h1>Every Book Opens<br><span>a New World.</span></h1>
+  <p>在书籍、思想与时间之间，探索更广阔的世界。<br>从一部经典小说，到一段陌生文明的历史；让每一次阅读，都成为新的旅程。</p>
+  <div class="searchbox"><input id="searchInput" placeholder="搜索书名、作者、ISBN 或关键词……" autocomplete="off"><button onclick="searchBooks()">开始探索　→</button></div>
+  <div class="hero-meta"><span><b>01</b>　GLOBAL BOOKS</span><span><b>02</b>　AUTHOR STORIES</span><span><b>03</b>　IDEAS & CULTURE</span></div>
+ </div>
 </section>
-
-<section class="section" id="books">
-  <div class="section-top">
-    <div>
-      <div class="eyebrow">BOOK COLLECTION</div>
-      <h2 id="listTitle">值得阅读的书籍</h2>
-    </div>
-    <p id="count">精选阅读 · 持续更新</p>
+<main>
+ <section class="section" id="books">
+  <div class="section-head"><div><div class="eyebrow">THE COLLECTION</div><h2 id="listTitle">从这里，开始探索</h2></div><p id="resultCount">精选书目 · 在线书库持续开放</p></div>
+  <div class="category-row" id="categories">
+   <button class="category active" data-cat="全部" onclick="chooseCategory('全部',this)"><span class="cn">全部书籍</span><span class="en">ALL BOOKS</span></button>
+   <button class="category" data-cat="文学" onclick="chooseCategory('文学',this)"><span class="cn">文学</span><span class="en">LITERATURE</span></button>
+   <button class="category" data-cat="哲学" onclick="chooseCategory('哲学',this)"><span class="cn">哲学</span><span class="en">PHILOSOPHY</span></button>
+   <button class="category" data-cat="历史" onclick="chooseCategory('历史',this)"><span class="cn">历史</span><span class="en">HISTORY</span></button>
+   <button class="category" data-cat="心理学" onclick="chooseCategory('心理学',this)"><span class="cn">心理学</span><span class="en">PSYCHOLOGY</span></button>
+   <button class="category" data-cat="艺术" onclick="chooseCategory('艺术',this)"><span class="cn">艺术</span><span class="en">ART</span></button>
+   <button class="category" data-cat="科学" onclick="chooseCategory('科学',this)"><span class="cn">科学</span><span class="en">SCIENCE</span></button>
+   <button class="category" data-cat="旅行" onclick="chooseCategory('旅行',this)"><span class="cn">旅行</span><span class="en">TRAVEL</span></button>
   </div>
-
-  <div class="categories" id="categories">
-    <button class="category active" onclick="filterCategory('全部',this)">全部</button>
-    <button class="category" onclick="filterCategory('文学',this)">文学</button>
-    <button class="category" onclick="filterCategory('哲学',this)">哲学</button>
-    <button class="category" onclick="filterCategory('历史',this)">历史</button>
-    <button class="category" onclick="filterCategory('心理学',this)">心理学</button>
-    <button class="category" onclick="filterCategory('艺术',this)">艺术</button>
-  </div>
-
-  <div class="book-grid" id="bookGrid"></div>
-</section>
-
-<footer>
-  <strong>THE READING ROOM</strong><br>
-  A GOOD BOOK IS A GOOD FRIEND.<br>
-  在阅读中探索世界，在思考中遇见自己。
-</footer>
-
-<div class="modal" id="modal" onclick="if(event.target===this)closeModal()">
-  <div class="modal-content">
-    <button class="close" onclick="closeModal()">×</button>
-    <div id="modalBody"></div>
-  </div>
-</div>
-
+  <div class="filters"><select id="languageFilter" onchange="applyFilters()"><option value="all">全部语言</option><option value="chi">中文</option><option value="eng">English</option></select><select id="sortFilter" onchange="applyFilters()"><option value="relevance">默认排序</option><option value="new">出版年份：新到旧</option><option value="old">出版年份：旧到新</option><option value="title">书名 A—Z</option></select><span class="result-note" id="sourceNote">精选馆藏与在线书库</span></div>
+  <div class="book-grid" id="bookGrid"><div class="loader">正在整理馆藏……</div></div>
+  <div style="text-align:center;padding:30px 0"><button class="text-link" id="loadMore" onclick="loadMore()" style="display:none">加载更多书籍　＋</button></div>
+ </section>
+ <section class="section" id="authors">
+  <div class="section-head"><div><div class="eyebrow">THE AUTHORS</div><h2>走近那些创造世界的人</h2></div><p>WRITERS · THINKERS · CREATORS</p></div>
+  <div class="author-grid" id="authorGrid"></div>
+ </section>
+ <section class="feature-band" id="collections">
+  <div><div class="eyebrow">READING COLLECTIONS</div><h2>沿着思想的脉络，发现新的阅读方向。</h2><p>从文学流派到历史时代，从哲学问题到艺术运动。我们将书籍放回它们诞生的语境，让阅读成为一场跨越时间与地域的探索。</p></div>
+  <div class="feature-quote">“A room without books is like a body without a soul.”<br><span style="font:10px Arial;letter-spacing:2px;color:var(--muted)">— CICERO</span></div>
+ </section>
+ <section class="section" id="mybooks">
+  <div class="section-head"><div><div class="eyebrow">YOUR PRIVATE LIBRARY</div><h2>我的私人书架</h2></div><p>BOOKS YOU KEEP CLOSE</p></div>
+  <div class="filters"><button class="text-link" onclick="showShelf('all')">全部收藏</button><button class="text-link" onclick="showShelf('want')">想读</button><button class="text-link" onclick="showShelf('reading')">在读</button><button class="text-link" onclick="showShelf('read')">已读</button></div>
+  <div class="book-grid" id="shelfGrid"><div class="empty">收藏喜欢的书籍，它们就会出现在这里。</div></div>
+ </section>
+</main>
+<footer><strong>THE READING ROOM</strong><p>A LIBRARY FOR CURIOUS MINDS<br>在阅读中探索世界，在思考中遇见自己。</p><p>Book metadata powered by Open Library · Covers provided by Open Library</p></footer>
+<div class="modal" id="modal" onclick="if(event.target===this)closeModal()"><div class="modal-box"><button class="close" onclick="closeModal()">×</button><div id="modalBody"></div></div></div>
 <script>
-const books = [
- {id:1,title:"人类群星闪耀时",author:"斯蒂芬·茨威格",category:"历史",desc:"十四个历史瞬间，展现人类命运中那些改变世界的时刻。",year:"1927",cover:"https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=500"},
- {id:2,title:"月亮与六便士",author:"毛姆",category:"文学",desc:"关于理想、艺术与世俗生活的经典小说。",year:"1919",cover:"https://images.unsplash.com/photo-1512820790803-83ca734da794?w=500"},
- {id:3,title:"苏菲的世界",author:"乔斯坦·贾德",category:"哲学",desc:"一场穿越西方哲学史的奇妙思想之旅。",year:"1991",cover:"https://images.unsplash.com/photo-1543002588-bfa74002ed7e?w=500"},
- {id:4,title:"百年孤独",author:"加西亚·马尔克斯",category:"文学",desc:"布恩迪亚家族七代人的传奇，魔幻现实主义文学经典。",year:"1967",cover:"https://images.unsplash.com/photo-1519682337058-a94d519337bc?w=500"},
- {id:5,title:"沉思录",author:"马可·奥勒留",category:"哲学",desc:"一位罗马皇帝关于理性、责任与人生的内心独白。",year:"约180",cover:"https://images.unsplash.com/photo-1497633762265-9d179a990aa6?w=500"},
- {id:6,title:"思考，快与慢",author:"丹尼尔·卡尼曼",category:"心理学",desc:"理解人类思维的两套系统，以及判断与决策的秘密。",year:"2011",cover:"https://images.unsplash.com/photo-1516979187457-637abb4f9353?w=500"},
- {id:7,title:"艺术的故事",author:"贡布里希",category:"艺术",desc:"一部深入浅出、跨越时代的西方艺术史。",year:"1950",cover:"https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?w=500"},
- {id:8,title:"瓦尔登湖",author:"亨利·戴维·梭罗",category:"文学",desc:"回到自然，重新思考生活的意义与自由。",year:"1854",cover:"https://images.unsplash.com/photo-1507842217343-583bb7270b66?w=500"}
+const API='https://openlibrary.org';
+const categories={文学:'fiction',哲学:'philosophy',历史:'history',心理学:'psychology',艺术:'art',科学:'science',旅行:'travel'};
+const featured=[
+ {title:'百年孤独',author:'加西亚·马尔克斯',year:1967,category:'文学',description:'布恩迪亚家族七代人的传奇，以魔幻现实主义书写孤独、记忆与命运。',cover:'https://covers.openlibrary.org/b/isbn/9787544253994-L.jpg',key:'/works/OL149435W'},
+ {title:'月亮与六便士',author:'威廉·萨默塞特·毛姆',year:1919,category:'文学',description:'一个人为了艺术与理想离开原有生活的故事。',cover:'https://covers.openlibrary.org/b/isbn/9787532757850-L.jpg',key:'/works/OL45804W'},
+ {title:'沉思录',author:'马可·奥勒留',year:180,category:'哲学',description:'罗马皇帝关于理性、自律、责任与内心秩序的思考。',cover:'https://covers.openlibrary.org/b/isbn/978720109જ-L.jpg',key:'/works/OL153尐W'},
+ {title:'瓦尔登湖',author:'亨利·戴维·梭罗',year:1854,category:'文学',description:'关于自然、独处、简朴生活与精神自由的经典作品。',cover:'https://covers.openlibrary.org/b/isbn/9780140390445-L.jpg',key:'/works/OL15417W'},
+ {title:'艺术的故事',author:'E. H. 贡布里希',year:1950,category:'艺术',description:'以清晰而生动的方式梳理西方艺术的发展脉络。',cover:'https://covers.openlibrary.org/b/isbn/9780714832470-L.jpg',key:'/works/OL262758W'},
+ {title:'思考，快与慢',author:'丹尼尔·卡尼曼',year:2011,category:'心理学',description:'从认知心理学出发，理解直觉、判断与决策中的思维偏差。',cover:'https://covers.openlibrary.org/b/isbn/9780374533557-L.jpg',key:'/works/OL16689423W'},
+ {title:'人类群星闪耀时',author:'斯蒂芬·茨威格',year:1927,category:'历史',description:'以文学笔触重现影响人类历史进程的关键瞬间。',cover:'https://covers.openlibrary.org/b/isbn/9780199536789-L.jpg',key:'/works/OL179455W'},
+ {title:'时间简史',author:'史蒂芬·霍金',year:1988,category:'科学',description:'从宇宙起源到黑洞，探索现代宇宙学的重要问题。',cover:'https://covers.openlibrary.org/b/isbn/9780553380163-L.jpg',key:'/works/OL82563W'},
+ {title:'旅行的艺术',author:'阿兰·德波顿',year:2002,category:'旅行',description:'从哲学与文学角度重新理解旅行、风景与观看。',cover:'https://covers.openlibrary.org/b/isbn/978037572534163-L.jpg',key:'/works/OL57360W'},
+ {title:'局外人',author:'阿尔贝·加缪',year:1942,category:'文学',description:'以简洁冷峻的叙述探讨荒诞、自由与社会规范。',cover:'https://covers.openlibrary.org/b/isbn/9780679720201-L.jpg',key:'/works/OL45883W'},
+ {title:'理想国',author:'柏拉图',year:-380,category:'哲学',description:'围绕正义、灵魂、教育与理想城邦展开的哲学对话。',cover:'https://covers.openlibrary.org/b/isbn/978014모-L.jpg',key:'/works/OL15319W'},
+ {title:'枪炮、病菌与钢铁',author:'贾雷德·戴蒙德',year:1997,category:'历史',description:'从地理环境、农业与技术解释不同社会的发展轨迹。',cover:'https://covers.openlibrary.org/b/isbn/9780393354324-L.jpg',key:'/works/OL200372W'}
 ];
-
-let currentCategory="全部";
-let currentQuery="";
-let favorites=JSON.parse(localStorage.getItem("readingFavorites")||"[]");
-let favoriteMode=false;
-
-function renderBooks(){
- const grid=document.getElementById("bookGrid");
- let result=books.filter(b=>{
-  const matchCategory=currentCategory==="全部"||b.category===currentCategory;
-  const q=currentQuery.toLowerCase();
-  const matchQuery=!q||(b.title+b.author+b.desc+b.category).toLowerCase().includes(q);
-  const matchFavorite=!favoriteMode||favorites.includes(b.id);
-  return matchCategory&&matchQuery&&matchFavorite;
- });
- document.getElementById("count").textContent="共 "+result.length+" 本书";
- grid.innerHTML=result.length?result.map(b=>`
-  <article class="book" onclick="showDetail(${b.id})">
-   <div class="cover">
-    <img src="${b.cover}" alt="${b.title}" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
-    <div class="fallback" style="display:none">${b.title}</div>
-    <button class="favorite ${favorites.includes(b.id)?'saved':''}"
-     onclick="toggleFavorite(event,${b.id})">${favorites.includes(b.id)?"♥":"♡"}</button>
-   </div>
-   <h3>${b.title}</h3>
-   <div class="author">${b.author} · ${b.category}</div>
-   <div class="book-desc">${b.desc}</div>
-  </article>`).join(""):'<div class="empty">暂时没有找到相关书籍，试试其他关键词吧。</div>';
-}
-
-function searchBooks(){
- currentQuery=document.getElementById("searchInput").value.trim();
- favoriteMode=false;
- document.getElementById("listTitle").textContent="搜索结果";
- renderBooks();
- document.getElementById("books").scrollIntoView({behavior:"smooth"});
-}
-document.getElementById("searchInput").addEventListener("keydown",e=>{
- if(e.key==="Enter")searchBooks();
-});
-
-function filterCategory(category,button){
- currentCategory=category;
- currentQuery="";
- favoriteMode=false;
- document.getElementById("searchInput").value="";
- document.getElementById("listTitle").textContent="值得阅读的书籍";
- document.querySelectorAll(".category").forEach(b=>b.classList.remove("active"));
- button.classList.add("active");
- renderBooks();
-}
-
-function toggleFavorite(event,id){
- event.stopPropagation();
- favorites=favorites.includes(id)?favorites.filter(x=>x!==id):[...favorites,id];
- localStorage.setItem("readingFavorites",JSON.stringify(favorites));
- renderBooks();
-}
-
-function showFavorites(){
- currentCategory="全部";
- currentQuery="";
- favoriteMode=true;
- document.getElementById("listTitle").textContent="我的收藏";
- document.querySelectorAll(".category").forEach(b=>b.classList.remove("active"));
- document.querySelector('.category').classList.add("active");
- renderBooks();
- document.getElementById("books").scrollIntoView({behavior:"smooth"});
-}
-
-function showDetail(id){
- const b=books.find(x=>x.id===id);
- document.getElementById("modalBody").innerHTML=`
-  <div class="eyebrow">${b.category} · BOOK DETAILS</div>
-  <h2>${b.title}</h2>
-  <p>作者：${b.author}</p>
-  <p>出版年份：${b.year}</p>
-  <p>${b.desc}</p>
-  <p>愿你在阅读中发现新的思想，也发现更广阔的自己。</p>
-  <button class="green-btn" onclick="toggleFavorite(event,${b.id});closeModal()">♡ 收藏这本书</button>`;
- document.getElementById("modal").classList.add("show");
-}
-function closeModal(){document.getElementById("modal").classList.remove("show")}
-renderBooks();
+const authorSeeds=[
+ {name:'弗吉尼亚·伍尔夫',en:'Virginia Woolf',years:'1882—1941',bio:'英国现代主义作家，以意识流写作和对人物内心世界的细腻描绘闻名。'},
+ {name:'弗兰茨·卡夫卡',en:'Franz Kafka',years:'1883—1924',bio:'德语文学作家，作品常呈现现代人的异化、孤独与荒诞处境。'},
+ {name:'加西亚·马尔克斯',en:'Gabriel García Márquez',years:'1927—2014',bio:'哥伦比亚作家，魔幻现实主义的重要代表，1982年诺贝尔文学奖得主。'},
+ {name:'列夫·托尔斯泰',en:'Leo Tolstoy',years:'1828—1910',bio:'俄罗斯文学巨匠，以宏阔叙事与深刻的道德、社会思考著称。'}
+];
+let currentCategory='全部',currentQuery='',currentPage=1,currentResults=[],activeShelf='all',busy=false;
+let favorites=JSON.parse(localStorage.getItem('trr_favorites')||'[]');
+let statuses=JSON.parse(localStorage.getItem('trr_statuses')||'{}');
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function normalize(x,source){return {id:x.key||x.id||('local-'+x.title),key:x.key||'',title:x.title||x.volumeInfo?.title||'Untitled',author:(x.author_name||x.authors||[])[0]||x.author||x.volumeInfo?.authors?.join(', ')||'作者信息待补充',authors:x.author_name||x.authors||[],year:x.first_publish_year||x.first_publish_date||x.year||'',category:x.category||'文学',description:x.description?.value||x.description||x.volumeInfo?.description||x.subtitle||'暂无内容简介，可继续查看原始书目资料。',cover:x.cover_i?'https://covers.openlibrary.org/b/id/'+x.cover_i+'-L.jpg':(x.cover||''),isbn:(x.isbn||[])[0]||'',language:(x.language||[]).includes('chi')?'chi':(x.language||[]).includes('eng')?'eng':'all',source:source||'Open Library'};}
+function renderCard(b){const saved=favorites.includes(b.id);const cover=b.cover?'<img loading="lazy" src="'+esc(b.cover)+'" alt="'+esc(b.title)+'" onerror="this.remove();this.parentNode.querySelector(\\'.cover-fallback\\').classList.remove(\\'hidden\\')">':'';return '<article class="book" onclick="showDetail(\\''+esc(b.id).replace(/'/g,'&#39;')+'\\')"><div class="cover">'+cover+'<div class="cover-fallback '+(b.cover?'hidden':'')+'">'+esc(b.title)+'</div><span class="cover-tag">'+esc(b.category||'BOOK')+'</span><button class="heart '+(saved?'saved':'')+'" onclick="toggleFavorite(event,\\''+esc(b.id).replace(/'/g,'&#39;')+'\\')">'+(saved?'♥':'♡')+'</button></div><h3>'+esc(b.title)+'</h3><div class="author">'+esc(b.author)+(b.year?' · '+esc(b.year):'')+'</div><div class="desc">'+esc(b.description)+'</div></article>';}
+function drawBooks(items,target){document.getElementById(target).innerHTML=items.length?items.map(renderCard).join(''):'<div class="empty">没有找到匹配的书籍。请尝试其他关键词或分类。</div>';}
+function renderFeatured(){currentResults=featured.map(x=>normalize(x,'精选馆藏'));drawBooks(currentResults,'bookGrid');document.getElementById('resultCount').textContent='精选馆藏 '+featured.length+' 本 · 还可搜索在线书库';}
+async function searchBooks(reset){if(busy)return;if(reset!==false)currentPage=1;currentQuery=document.getElementById('searchInput').value.trim();const q=currentQuery||(currentCategory==='全部'?'classic literature':categories[currentCategory]||currentCategory);busy=true;document.getElementById('bookGrid').innerHTML='<div class="loader">正在世界书库中寻找书籍……</div>';document.getElementById('listTitle').textContent=currentQuery?'搜索结果：'+currentQuery:(currentCategory==='全部'?'在线书库精选':currentCategory+' · 书籍探索');try{const url=API+'/search.json?q='+encodeURIComponent(q)+'&limit=24&page='+currentPage+'&fields=key,title,author_name,first_publish_year,cover_i,subject,isbn,language,first_sentence';const res=await fetch(url);if(!res.ok)throw new Error('图书服务暂时不可用');const data=await res.json();let items=(data.docs||[]).map(x=>{const b=normalize(x);b.category=guessCategory(x.subject||[],currentCategory);b.description=(x.first_sentence||[])[0]||'这本书已收录于 Open Library。打开详情可查看书目与作者资料。';return b;});if(currentPage===1)currentResults=items;else currentResults=currentResults.concat(items);applyFilters(false);document.getElementById('resultCount').textContent='找到 '+(data.numFound||items.length).toLocaleString()+' 条书目记录 · Open Library';document.getElementById('sourceNote').textContent='在线书库 · Open Library';document.getElementById('loadMore').style.display=(data.docs||[]).length?'inline-block':'none';}catch(e){if(currentPage===1){renderFeatured();document.getElementById('resultCount').textContent='在线书库暂时无法连接，当前显示精选馆藏';}alert('暂时无法连接在线书库。请检查网络后重试；精选馆藏仍可浏览。');}finally{busy=false;}}
+function guessCategory(subjects,fallback){const s=subjects.join(' ').toLowerCase();if(/philosoph|ethic/.test(s))return '哲学';if(/history|biograph/.test(s))return '历史';if(/psycholog/.test(s))return '心理学';if(/art|painting|design/.test(s))return '艺术';if(/science|physics|astronomy/.test(s))return '科学';if(/travel|geograph/.test(s))return '旅行';return fallback==='全部'?'文学':fallback;}
+function applyFilters(redraw){let items=currentResults.slice();const lang=document.getElementById('languageFilter').value;const sort=document.getElementById('sortFilter').value;if(currentCategory!=='全部')items=items.filter(b=>b.category===currentCategory);if(lang!=='all')items=items.filter(b=>b.language==='all'||b.language===lang);if(sort==='new')items.sort((a,b)=>(Number(b.year)||0)-(Number(a.year)||0));if(sort==='old')items.sort((a,b)=>(Number(a.year)||0)-(Number(b.year)||0));if(sort==='title')items.sort((a,b)=>a.title.localeCompare(b.title));drawBooks(items,'bookGrid');}
+function chooseCategory(cat,btn){currentCategory=cat;document.querySelectorAll('.category').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.getElementById('searchInput').value='';currentQuery='';searchBooks();}
+function loadMore(){currentPage++;searchBooks(false);}
+document.getElementById('searchInput').addEventListener('keydown',e=>{if(e.key==='Enter')searchBooks();});
+function toggleFavorite(e,id){if(e)e.stopPropagation();favorites=favorites.includes(id)?favorites.filter(x=>x!==id):favorites.concat(id);localStorage.setItem('trr_favorites',JSON.stringify(favorites));applyFilters();drawBooks(currentResults.filter(b=>favorites.includes(b.id)),'shelfGrid');}
+function showShelf(status){activeShelf=status;let items=currentResults.filter(b=>favorites.includes(b.id));if(status!=='all')items=items.filter(b=>(statuses[b.id]||'want')===status);drawBooks(items,'shelfGrid');}
+async function showDetail(id){let b=currentResults.concat(featured.map(x=>normalize(x,'精选馆藏'))).find(x=>x.id===id)||currentResults.find(x=>x.key===id);if(!b)return;let extra='';if(b.key){try{const r=await fetch(API+b.key+'.json');if(r.ok){const d=await r.json();if(d.description)extra=typeof d.description==='string'?d.description:d.description.value||'';}}catch(e){}}document.getElementById('modalBody').innerHTML='<div class="detail-layout"><div><img class="detail-cover" src="'+esc(b.cover||'')+'" onerror="this.style.display=\\'none\\'"><div class="notice">资料来源：'+esc(b.source||'Open Library')+'</div></div><div><div class="eyebrow">'+esc(b.category)+' · BOOK RECORD</div><h2>'+esc(b.title)+'</h2><div class="detail-meta">'+esc(b.author)+'　'+(b.year?'· '+esc(b.year):'')+'</div><p>'+esc(extra||b.description)+'</p><p>书目编号：'+esc(b.key||'本地精选')+'<br>ISBN：'+esc(b.isbn||'暂无')+'</p><div class="detail-actions"><button onclick="toggleFavorite(null,\\''+esc(b.id)+'\\');showDetail(\\''+esc(b.id)+'\\')">'+(favorites.includes(b.id)?'♥ 已收藏':'♡ 收藏这本书')+'</button><button class="secondary" onclick="setStatus(\\''+esc(b.id)+'\\',\\'reading\\')">标记为在读</button><button class="secondary" onclick="setStatus(\\''+esc(b.id)+'\\',\\'read\\')">标记为已读</button></div></div></div>';document.getElementById('modal').classList.add('show');}
+function setStatus(id,status){statuses[id]=status;localStorage.setItem('trr_statuses',JSON.stringify(statuses));}
+function closeModal(){document.getElementById('modal').classList.remove('show');}
+function renderAuthors(){document.getElementById('authorGrid').innerHTML=authorSeeds.map(a=>'<article class="author-card" onclick="showAuthor(\\''+esc(a.name)+'\\')"><div class="avatar">'+esc(a.name.slice(0,1))+'</div><div><h3>'+esc(a.name)+'</h3><p>'+esc(a.en)+'<br>'+esc(a.years)+'</p></div></article>').join('');}
+function showAuthor(name){const a=authorSeeds.find(x=>x.name===name);if(!a)return;document.getElementById('modalBody').innerHTML='<div class="eyebrow">AUTHOR ARCHIVE</div><h2 style="font:500 38px Cormorant Garamond,serif;color:var(--forest)">'+esc(a.name)+'</h2><div class="detail-meta">'+esc(a.en)+' · '+esc(a.years)+'</div><p style="font-size:13px;line-height:2.2">'+esc(a.bio)+'</p><p>作者档案将逐步补充作品列表、创作背景、文学风格与相关作家。</p>';document.getElementById('modal').classList.add('show');}
+renderFeatured();renderAuthors();drawBooks([],'shelfGrid');
 </script>
 </body>
 </html>
