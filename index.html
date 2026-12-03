@@ -101,7 +101,13 @@ const authorSeeds=[
  {name:'弗吉尼亚·伍尔夫',en:'Virginia Woolf',years:'1882—1941',bio:'英国现代主义作家，以意识流写作和对人物内心世界的细腻描绘闻名。'},
  {name:'弗兰茨·卡夫卡',en:'Franz Kafka',years:'1883—1924',bio:'德语文学作家，作品常呈现现代人的异化、孤独与荒诞处境。'},
  {name:'加西亚·马尔克斯',en:'Gabriel García Márquez',years:'1927—2014',bio:'哥伦比亚作家，魔幻现实主义的重要代表，1982年诺贝尔文学奖得主。'},
- {name:'列夫·托尔斯泰',en:'Leo Tolstoy',years:'1828—1910',bio:'俄罗斯文学巨匠，以宏阔叙事与深刻的道德、社会思考著称。'}
+ {name:'列夫·托尔斯泰',en:'Leo Tolstoy',years:'1828—1910',bio:'俄罗斯文学巨匠，以宏阔叙事与深刻的道德、社会思考著称。'},
+ {name:'费奥多尔·陀思妥耶夫斯基',en:'Fyodor Dostoevsky',years:'1821—1881',bio:'俄罗斯小说家，深入探索罪责、信仰、自由意志与人性的复杂边界。'},
+ {name:'阿尔贝·加缪',en:'Albert Camus',years:'1913—1960',bio:'法国作家与思想家，以荒诞哲学及对自由、反抗和人类尊严的思考闻名。'},
+ {name:'简·奥斯汀',en:'Jane Austen',years:'1775—1817',bio:'英国小说家，以敏锐机智的笔触描绘社会风俗、婚姻与女性处境。'},
+ {name:'豪尔赫·路易斯·博尔赫斯',en:'Jorge Luis Borges',years:'1899—1986',bio:'阿根廷作家，以迷宫、镜子、无限与记忆等主题构建独特的文学宇宙。'},
+ {name:'威廉·莎士比亚',en:'William Shakespeare',years:'1564—1616',bio:'英国剧作家与诗人，其戏剧深刻影响世界文学与舞台艺术。'},
+ {name:'阿加莎·克里斯蒂',en:'Agatha Christie',years:'1890—1976',bio:'英国推理小说家，创造了赫尔克里·波洛与马普尔小姐等经典侦探形象。'}
 ];
 let currentCategory='全部',currentQuery='',currentPage=1,currentResults=[],activeShelf='all',busy=false;
 let favorites=JSON.parse(localStorage.getItem('trr_favorites')||'[]');
@@ -176,8 +182,9 @@ async function showAuthor(name){
   const [ar,wr]=await Promise.all([fetch(API+hit.key+'.json'),fetch(API+hit.key+'/works.json?limit=12')]);
   const ad=ar.ok?await ar.json():{},wd=wr.ok?await wr.json():{};
   const bio=typeof ad.bio==='string'?ad.bio:(ad.bio?.value||a?.bio||'作者生平资料暂缺。');
+  const portrait=ad.photos?.length?'https://covers.openlibrary.org/a/id/'+ad.photos[0]+'-M.jpg':'';
   const works=(wd.entries||[]).map(w=>'<li style="margin:8px 0;font-size:12px">'+esc(w.title)+(w.first_publish_date?' <span style="color:#999">· '+esc(w.first_publish_date)+'</span>':'')+'</li>').join('');
-  document.getElementById('modalBody').innerHTML='<div class="eyebrow">AUTHOR ARCHIVE · OPEN LIBRARY</div><h2 style="font:500 38px Cormorant Garamond,serif;color:var(--forest)">'+esc(ad.name||hit.name||name)+'</h2><div class="detail-meta">'+esc(a?.en||'')+' · '+esc(a?.years||'')+'</div><p style="font-size:13px;line-height:2.2">'+esc(bio)+'</p><h3 style="color:var(--forest);font-size:14px">代表作品 / WORKS</h3><ul style="padding-left:20px">'+(works||'<li>暂时没有可展示的作品记录。</li>')+'</ul><p class="notice">作者资料与作品目录来自 Open Library；不同作者的资料完整度可能不同。</p>';
+  document.getElementById('modalBody').innerHTML='<div class="eyebrow">AUTHOR ARCHIVE · OPEN LIBRARY</div>'+(portrait?'<img src="'+esc(portrait)+'" alt="'+esc(ad.name||hit.name||name)+'" style="width:116px;height:116px;object-fit:cover;border-radius:50%;float:right;margin:0 0 18px 22px" onerror="this.style.display=\'none\'">':'')+'<h2 style="font:500 38px Cormorant Garamond,serif;color:var(--forest)">'+esc(ad.name||hit.name||name)+'</h2><div class="detail-meta">'+esc(a?.en||'')+' · '+esc(a?.years||'')+'</div><p style="font-size:13px;line-height:2.2">'+esc(bio)+'</p><h3 style="color:var(--forest);font-size:14px">代表作品 / WORKS</h3><ul style="padding-left:20px">'+(works||'<li>暂时没有可展示的作品记录。</li>')+'</ul><p class="notice">作者资料与作品目录来自 Open Library；不同作者的资料完整度可能不同。</p>';
  }catch(e){document.getElementById('modalBody').innerHTML='<div class="eyebrow">AUTHOR ARCHIVE</div><h2>'+esc(a?.name||name)+'</h2><p>'+esc(a?.bio||'作者资料暂时无法加载。')+'</p><p class="notice">在线作者档案暂时无法连接，请稍后重试。</p>';}
 }
 renderFeatured();renderAuthors();drawBooks([],'shelfGrid');
